@@ -15,6 +15,7 @@
 ## 安装约定
 
 - 安装整个 `skills/muse-folio` 目录，保留脚本、模板与说明的相对路径。使用 Agent 自己的 Skill 安装器和本机用户目录。已有同名目录先比较，一致就复用，有本地改动请先备份并征求同意。不要覆盖自定义文件。
+- 这个仓库允许匿名下载。若安装器因 Python 证书链缺失而下载失败，Agent 可改用 HTTPS Git 方式安装同一目录。Codex 的安装器可加 `--method git`。无需用户登录 GitHub、提供令牌、关闭证书校验或修改系统设置。
 - 本机需要 Python 3.9 或更新版。基础检索只用标准库。制作媒体预览时检查 ffmpeg 与 ffprobe，两者缺失仍可检索。额外安装依赖前请先说明用途。
 - 安装后先在 Skill 目录运行 `python3 -B scripts/muse.py --help` 检查入口，不读取私人素材。用户授权后再执行 `python3 -B scripts/muse.py check`，核对所选资料库。找不到资料库时仍可完成安装，使用检索前需在 Mac 上创建或打开 Muse Folio 资料库。
 - 支持 Mac 本地库格式 4。仅检索不需要另配模型密钥。制作素材分析所需的模型连接由 Muse Folio 应用管理。
