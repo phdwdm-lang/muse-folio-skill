@@ -1,0 +1,219 @@
+<div id="folio-brief" class="viz-dotted-background">
+<style>
+#folio-brief{container-type:inline-size;--paper:light-dark(#fff,#202122);--ink:light-dark(#1b1e23,#f3f4f6);--text2:light-dark(#60656c,#b6bbc3);--edge:light-dark(#e1e4e8,#363a40);--soft:light-dark(#f3f5f7,#303337);--track:light-dark(#dce0e6,#4b5059);--blue:light-dark(#1459bf,#9cc5ff);--wash:light-dark(#e9f2ff,#243954);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink)}
+#folio-brief *{box-sizing:border-box}
+#folio-brief [hidden]{display:none!important}
+#folio-brief section{background:var(--paper);border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+#folio-brief button{font:inherit;line-height:1.35;color:inherit;background:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:baseline;border:0;border-radius:7px;margin:0;padding:0;white-space:nowrap}
+#folio-brief button:enabled:hover{background:var(--soft)}
+#folio-brief button:disabled{opacity:.6}
+#folio-brief .viewer{position:relative;aspect-ratio:680/370;background:var(--soft);width:100%}
+#folio-brief video,#folio-brief .preview,#folio-brief .surface{position:absolute;inset:0;width:100%;height:100%}
+#folio-brief .preview{object-fit:contain}
+#folio-brief .surface:hover{background:transparent!important}
+#folio-brief .surface span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--paper);background:color-mix(in srgb,var(--ink) 85%,transparent);box-shadow:0 3px 12px color-mix(in srgb,var(--ink) 14%,transparent)}
+#folio-brief .triangle{display:block;margin-left:2px;width:0;height:0;border-left:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+#folio-brief .bars{display:block;width:10px;height:13px;border-inline:3px solid currentColor}
+#folio-brief .transport{padding:8px 16px 3px;display:flex;align-items:center;gap:8px;color:var(--text2);font-size:12px}
+#folio-brief .transport button{min-width:34px;height:32px;font-weight:550;color:var(--ink)}
+#folio-brief .title{overflow-wrap:anywhere;min-width:0}
+#folio-brief .stamp{flex-shrink:0;font-variant-numeric:tabular-nums}
+#folio-brief .speed{margin-left:auto;flex-shrink:0}
+#folio-brief .timeline{position:relative;margin:0 22px 8px;--at:0%}
+#folio-brief .progress-line{position:absolute;left:0;right:0;top:11px;height:5px;pointer-events:none;border-radius:4px;background:linear-gradient(to right,var(--blue) var(--at),var(--track) var(--at))}
+#folio-brief .dot{position:absolute;top:50%;left:var(--at);width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);background:var(--blue);z-index:1}
+#folio-brief .cut{position:absolute;inset-block:0;width:4px;background:var(--paper);transform:translateX(-50%)}
+#folio-brief input{display:block;position:relative;z-index:2;width:100%;padding:0;margin:0;height:27px;background:transparent;appearance:none;-webkit-appearance:none;touch-action:pan-y}
+#folio-brief input::-webkit-slider-runnable-track{height:5px;background:transparent}
+#folio-brief input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:1px;height:5px;background:transparent}
+#folio-brief input::-moz-range-thumb{background:transparent;border:0;width:1px}
+#folio-brief .markers{display:grid;grid-template-columns:@@TRACKS@@;line-height:1.3}
+#folio-brief .markers button{min-height:28px;position:relative;font-size:12px;color:var(--text2)}
+#folio-brief .markers button:before{content:"";position:absolute;left:50%;top:-11px;width:1px;height:10px;background:var(--track)}
+#folio-brief .markers button[aria-current=true]{color:var(--blue);font-weight:600}
+#folio-brief .markers button[aria-current=true]:before{background:var(--blue)}
+#folio-brief .progress-line[hidden]~.markers button:before{display:none}
+@container(max-width:@@COMPACT@@px){
+ #folio-brief .markers{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+ #folio-brief .markers button{flex:1 1 auto;min-width:44px;padding-inline:4px}
+ #folio-brief .markers button:before{display:none}
+ #folio-brief .markers button[aria-current=true]{background:var(--wash)}
+}
+#folio-brief .proposal{padding:16px 22px 19px;border-top:1px solid var(--edge)}
+#folio-brief h2{margin:0 0 7px;font-size:18px;line-height:1.38;color:var(--ink);font-weight:600;letter-spacing:-.03em}
+#folio-brief .plan{font-size:15px;line-height:2.02;text-wrap:pretty}
+#folio-brief .ref{color:var(--blue);font-weight:550;line-height:1.66;gap:3px;align-items:baseline;margin:0 2px;padding-inline:1px;border-radius:5px}
+#folio-brief .ref[aria-current=true],#folio-brief .ref:enabled:hover{background:var(--wash)}
+#folio-brief .ref[aria-current=true]{text-decoration:underline;text-underline-offset:3px}
+#folio-brief .ref:before{content:"";display:inline-block;align-self:center;border-left:6px solid currentColor;border-block:4px solid transparent;margin-left:5px}
+#folio-brief .ref[data-still]:before{width:10px;height:8px;border:1px solid currentColor;border-radius:2px;background:linear-gradient(145deg,transparent 55%,currentColor 56%)}
+#folio-brief .error{color:var(--text2);font-size:12px;padding:10px 16px}
+@container(max-width:460px){
+ #folio-brief .proposal{padding:14px}
+ #folio-brief h2{font-size:17px}
+ #folio-brief .plan{font-size:14px}
+ #folio-brief .transport{padding:6px 8px 0;gap:5px}
+ #folio-brief .timeline{margin-inline:15px}
+ #folio-brief .title{font-size:11px}
+ #folio-brief .stamp{font-size:11px}
+ #folio-brief .markers button{font-size:11px}
+}
+@media(pointer:coarse){
+ #folio-brief .transport button,#folio-brief .markers button{min-height:44px;min-width:44px}
+ #folio-brief .timeline input{height:44px}
+ #folio-brief .progress-line{top:19px}
+ #folio-brief .markers button:before{top:-19px;height:18px}
+ #folio-brief .ref{min-height:44px;align-items:center}
+}
+</style>
+<section aria-label="整体建议与参考片段">
+ <div class="viewer">
+  <video muted playsinline preload="auto" disablepictureinpicture poster="@@POSTER@@" src="@@MOVIE@@" aria-label="本地参考片段，静音播放"></video>
+  <img class="preview" alt="当前参考的静帧" hidden>
+  <button class="surface cursor-interaction" type="button" aria-label="播放参考"><span><i class="triangle"></i></span></button>
+ </div>
+ <div class="error" role="alert" hidden>当前环境无法播放，点素材名可切换静帧。</div>
+ <div class="transport">
+  <button type="button" class="play cursor-interaction" aria-label="播放"><i class="triangle"></i></button>
+  <span class="title" aria-live="polite">@@TITLE@@</span>
+  <span class="stamp">@@TIME@@</span>
+  <button type="button" class="speed cursor-interaction" aria-label="切换播放速度">1×</button>
+ </div>
+ <div class="timeline">
+  <div class="progress-line">@@CUTS@@<i class="dot"></i></div>
+  <input class="cursor-interaction" type="range" aria-label="参考片段进度" min="0" max="@@DURATION@@" step="0.01" value="0">
+  <div class="markers" role="group" aria-label="查看截图或播放片段">@@MARKERS@@</div>
+ </div>
+ <div class="proposal">
+  <h2>整体建议</h2>
+  <div class="plan">@@PLAN@@</div>
+ </div>
+</section>
+<script>
+(()=>{
+ const root=document.getElementById("folio-brief"),q=s=>root.querySelector(s),all=s=>Array.from(root.querySelectorAll(s));
+ const video=q("video"),surface=q(".surface"),play=q(".play"),range=q("input"),timeline=q(".timeline"),rate=q(".speed");
+ const refs=all(".ref"),marks=all(".markers button");
+ const clips=@@CLIPS@@;
+ if(clips.every(c=>c.stillOnly)){
+   for(const el of [video,surface,play,range,rate,q(".progress-line")])el.hidden=true;
+   q(".preview").hidden=false;
+   const show=k=>{
+     q(".title").textContent=clips[k].name;
+     q(".preview").src=clips[k].still;q(".preview").alt=clips[k].name;
+     refs.forEach((el,n)=>{el.setAttribute("aria-current",String(k===n));marks[n].setAttribute("aria-current",String(k===n))});
+   };
+   for(const group of [refs,marks])group.forEach((el,n)=>el.onclick=()=>{
+     show(n);
+     if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{view:n}}).catch(()=>{});
+   });
+   const restoreStill=state=>{const n=state?.privateContent?.view;show(Number.isInteger(n)&&clips[n]?n:0)};
+   window.addEventListener("openai:set_globals",e=>{const g=e.detail?.globals;if(g&&Object.prototype.hasOwnProperty.call(g,"widgetState"))restoreStill(g.widgetState)});
+   restoreStill(window.openai?.widgetState);return;
+ }
+ const duration=clips[clips.length-1].end;
+ let index=-1,stopAt=null,raf=0,held=false,resume=false,broken=false,speed=1,pending=null,serial=0,lastSaved=null;
+ function display(t){
+   const value=Math.max(0,Math.min(duration,t||0));
+   const n=clips.reduce((idx,c,k)=>value>=c.start?k:idx,0);
+   if(n!==index){
+     index=n;
+     q(".title").textContent=clips[n].name;
+     q(".stamp").textContent=clips[n].times;
+     refs.forEach((el,k)=>{el.setAttribute("aria-current",String(k===n));marks[k].setAttribute("aria-current",String(k===n))});
+     const image=q(".preview");
+     image.hidden=!(broken||clips[n].stillOnly);
+     if(!image.hidden){image.src=clips[n].still;image.alt=clips[n].name}
+     buttons();
+   }
+   if(Math.abs(range.valueAsNumber-value)>.004)range.value=String(value);
+   timeline.style.setProperty("--at",String(value/duration*100)+"%");
+   range.setAttribute("aria-valuetext",clips[n].name+"，"+(clips[n].stillOnly?"截图":(value-clips[n].start).toFixed(1)+"秒"));
+ }
+ function save(){
+   if(!window.openai?.setWidgetState)return;
+   const state={pos:range.valueAsNumber,rate:speed};
+   lastSaved=state;
+   window.openai.setWidgetState({modelContent:null,privateContent:state}).catch(()=>{});
+ }
+ function buttons(){
+   const stopped=video.paused||video.ended;
+   play.firstElementChild.className=stopped?"triangle":"bars";
+   play.setAttribute("aria-label",stopped?"播放":"暂停");
+   surface.setAttribute("aria-label",stopped?"播放":"暂停");
+   surface.firstElementChild.hidden=broken||clips[index]?.stillOnly||!stopped||(video.currentTime>.03&&!video.ended);
+   rate.textContent=speed+"×";
+ }
+ function setTime(t){
+   pending=t;display(t);
+   if(video.readyState>=1){video.currentTime=t;pending=null}
+ }
+ function pause(){
+   serial++;cancelAnimationFrame(raf);video.pause();buttons();
+ }
+ function loop(){
+   cancelAnimationFrame(raf);
+   if(video.paused||video.ended||held)return;
+   const t=pending===null?video.currentTime:pending;
+   if(stopAt!==null&&t>=stopAt-.018&&!video.seeking){
+     const end=stopAt;stopAt=null;pause();setTime(end-.047);buttons();save();return;
+   }
+   display(t);raf=requestAnimationFrame(loop);
+ }
+ function fail(){
+   pause();broken=true;stopAt=null;
+   q(".error").hidden=false;q(".preview").hidden=false;
+   [range,rate,play,surface].forEach(el=>el.disabled=true);
+   index=-1;display(range.valueAsNumber);buttons();
+ }
+ function run(){
+   if(broken)return;
+   video.muted=true;video.playbackRate=speed;
+   const token=++serial;
+   video.play().catch(err=>{
+     if(token!==serial||err.name==="AbortError")return;
+     if(err.name==="NotAllowedError"){buttons();surface.firstElementChild.hidden=false;return}
+     fail();
+   });
+ }
+ function jump(n){
+   pause();held=false;resume=false;
+   stopAt=clips[n].stillOnly?null:clips[n].end;setTime(clips[n].start);
+   if(!clips[n].stillOnly)run();save();
+ }
+ function toggle(){
+   if(!video.paused){pause();save();return}
+   if(video.ended||video.currentTime>=duration-.06){stopAt=null;setTime(0)}
+   run();
+ }
+ for(const group of [refs,marks])group.forEach((el,n)=>el.onclick=()=>jump(n));
+ play.onclick=surface.onclick=toggle;
+ rate.onclick=()=>{speed=speed===1?0.5:1;video.playbackRate=speed;buttons();save()};
+ range.onpointerdown=()=>{held=true;resume=!video.paused;stopAt=null;pause()};
+ range.oninput=()=>{stopAt=null;setTime(range.valueAsNumber)};
+ function release(){
+   if(!held)return;
+   held=false;if(resume)run();resume=false;save();
+ }
+ range.onpointerup=range.onpointercancel=release;
+ range.onchange=()=>{if(held)release();else save()};
+ video.onloadedmetadata=()=>{if(pending!==null)setTime(pending);video.playbackRate=speed};
+ video.onplay=()=>{buttons();loop()};video.onplaying=loop;
+ video.onpause=()=>{cancelAnimationFrame(raf);buttons()};
+ video.onseeked=()=>{if(!held&&pending===null)display(video.currentTime);buttons()};
+ video.onended=()=>{stopAt=null;display(duration);buttons();save()};
+ video.onerror=fail;
+ function restore(state){
+   const p=state?.privateContent||{};
+   if(lastSaved&&lastSaved.pos===p.pos&&lastSaved.rate===p.rate)return;
+   pause();stopAt=null;speed=p.rate===0.5?0.5:1;video.playbackRate=speed;
+   const pos=Number.isFinite(p.pos)?Math.max(0,Math.min(p.pos,duration)):0;
+   if(pos>0||video.currentTime)setTime(pos);else display(0);
+   buttons();
+ }
+ window.addEventListener("openai:set_globals",e=>{const g=e.detail?.globals;if(g&&Object.prototype.hasOwnProperty.call(g,"widgetState"))restore(g.widgetState)});
+ restore(window.openai?.widgetState);
+ if(video.error)fail();
+})();
+</script>
+</div>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Muse Folio 素材参考"
+  short_description: "在本机图库查找界面截图和交互录屏，按原图、标注和时间点引用设计细节"
+  default_prompt: "用 $muse-folio 为一排作品卡片找左右拖动的参考，只借用松手后的效果。"
