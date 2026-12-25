@@ -49,17 +49,27 @@ def choice_groups(spec):
     for g in spec["choices"]:
         topic = clean(obj(g).get("topic"))
         options, mode = obj(g).get("options"), obj(g).get("mode")
-        check(0 < len(topic) <= 32 and all(topic != x["topic"] for x in groups)
+        check(0 < len(topic) <= 64 and all(topic != x["topic"] for x in groups)
               and mode in ("single", "multiple") and isinstance(options, list) and options,
               "请为每个问题指定不同名称、单选或多选，并提供已核实的选项。")
         group = dict(topic=topic, mode=mode, options=[])
+        question = clean(g.get("question"))
+        check(len(question) <= 80, "请缩短选材问题。")
+        if question:
+            group["question"] = question
         for ref in options:
             label, use = clean(obj(ref).get("label")), clean(obj(ref).get("use"))
-            check(0 < len(label) <= 10 and 0 < len(use) <= 54
+            check(0 < len(label) <= 40 and 0 < len(use) <= 160
                   and all(label != x["label"] for x in group["options"]),
                   "选项需要不同的素材简称和一句具体用法。")
-            group["options"].append(dict(label=label, use=use))
+            recommended = ref.get("recommended", False)
+            check(isinstance(recommended, bool), "请用布尔值标注推荐项。")
+            group["options"].append(dict(label=label, use=use, recommended=recommended))
             refs.append(dict(ref, cue=label[:6]))
+        picks = sum(o["recommended"] for o in group["options"])
+        check(mode == "multiple" or picks <= 1, "单选组只能有一个推荐项。")
+        if not picks:
+            group["options"][0]["recommended"] = True
         groups.append(group)
     return groups, refs
 
@@ -70,7 +80,7 @@ def resolve_media(root, refs):
         for ref in refs:
             check(isinstance(ref, dict), "引用格式有误。")
             name, cue = clean(ref.get("label")), clean(ref.get("cue"))
-            check(0 < len(name) <= 10 and 0 < len(cue) <= 6, "素材简称或动作标注长度不合适。")
+            check(0 < len(name) <= 40 and 0 < len(cue) <= 6, "素材简称或动作标注长度不合适。")
             material = next(rows(db, uid(ref["id"])), None)
             check(material, "当前库找不到引用，可能已移入回收站。")
             still = material["kind"] == "screenshot"
@@ -208,7 +218,9 @@ def render_choices(groups, refs, work, width, quality):
         for option in group["options"]:
             ref = next(inputs)
             movie, clips = encode([ref], work, width, quality, individual=True)
-            options.append(dict(option, time=ref["times"], poster=clips[0]["still"], movie=movie))
+            w, h = ref["crop"][2:]
+            options.append(dict(option, time=ref["times"], poster=clips[0]["still"], movie=movie,
+                                ratio=round(w / h, 4), duration=ref["length"] / FPS if movie else 0))
         cards.append(dict(group, options=options))
     payload = json.dumps(cards, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     key = hashlib.sha256(payload.encode()).hexdigest()[:16]
@@ -265,7 +277,7 @@ def main():
     args = p.parse_args()
     try:
         _, root = locate(args)
-        result = build(root, json.loads(sys.stdin.buffer.read(16384)), args.out)
+        result = build(root, json.loads(sys.stdin.buffer.read(262144)), args.out)
     except LibraryError as e:
         result = {"error": str(e)}
     except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError,
