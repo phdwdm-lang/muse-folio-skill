@@ -303,6 +303,8 @@
   const suggest=pick('.suggest'),exclude=pick('.exclude');
   let group=0,focus=-1,players=[],sync=null,pair=false,busy=false;
   let chosen=groups.map(()=>[]),saved=groups.map(()=>[]),prior=null;
+  // Remember whether "undo skip" should return to delegated or manual mode.
+  let skippedAuto=groups.map(()=>false);
   const rows=groups.map((g,i)=>{
     const b=el('button','chapter'),icon=el('span','thumb'),words=el('span','chapterWords'),choice=el('span','choiceNow');
     const title=Array.from(g.topic);
@@ -329,7 +331,7 @@
   function persist(){
     const api=window.openai;
     if(!api?.setWidgetState)return;
-    const state={modelContent:{selection:desc()},privateContent:{id:root.id,chosen,saved,prior,group,focus}};
+    const state={modelContent:{selection:desc()},privateContent:{id:root.id,chosen,saved,prior,group,focus,skippedAuto}};
     if(new TextEncoder().encode(JSON.stringify(state)).byteLength<16384){
       try{api.setWidgetState(structuredClone(state)).catch(()=>{})}catch{}
     }
@@ -342,9 +344,11 @@
         (groups[i].mode==='multiple'||v.length<=1)&&v.every(j=>Number.isInteger(j)&&!!groups[i].options[j]));
     const snapshot=v=>v&&valid(v.chosen,true)&&valid(v.saved,false);
     if(!snapshot(s)||(s.prior!==null&&!snapshot(s.prior)))return;
+    if(!Array.isArray(s.skippedAuto)||s.skippedAuto.length!==groups.length||
+       !s.skippedAuto.every((flag,i)=>typeof flag==='boolean'&&(!flag||s.chosen[i]===null)))return;
     if(s.focus!==-1&&!(Number.isInteger(s.focus)&&groups[s.group].options[s.focus]))return;
-    if(s.group===group&&s.focus===focus&&JSON.stringify([s.chosen,s.saved,s.prior])===JSON.stringify([chosen,saved,prior]))return;
-    ({chosen,saved,prior,group,focus}=structuredClone(s));
+    if(s.group===group&&s.focus===focus&&JSON.stringify([s.chosen,s.saved,s.prior,s.skippedAuto])===JSON.stringify([chosen,saved,prior,skippedAuto]))return;
+    ({chosen,saved,prior,group,focus,skippedAuto}=structuredClone(s));
     notice.hidden=true;render();
   }
   function refresh(){
@@ -378,6 +382,7 @@
   }
   function changed(reset=true){
     if(reset)prior=null;
+    if(chosen[group]!==null)skippedAuto[group]=false;
     if(chosen[group]?.length)saved[group]=chosen[group].slice();
     notice.hidden=true;refresh();sr.textContent=desc();persist();
   }
@@ -386,8 +391,12 @@
     changed();
   };
   exclude.onclick=()=>{
-    if(chosen[group]===null)chosen[group]=saved[group].slice();
-    else {saved[group]=chosen[group].slice();chosen[group]=null}
+    if(chosen[group]===null){
+      chosen[group]=skippedAuto[group]?[]:saved[group].slice();
+    }else{
+      skippedAuto[group]=chosen[group].length===0;
+      chosen[group]=null;
+    }
     changed();
   };
   suggest.onclick=()=>{
